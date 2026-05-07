@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coach Pro">
+<meta name="theme-color" content="#0a0a0a">
+<title>Coach Pro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --purple: #a78bfa;
+    --purple-dim: #1a1a2e;
+    --green: #22c55e;
+    --green-dim: #0d1f14;
+    --amber: #f59e0b;
+    --amber-dim: #1f1a0d;
+    --red: #f87171;
+    --red-dim: #1f0d0d;
+    --blue: #38bdf8;
+    --blue-dim: #0d1520;
+    --bg: #0a0a0a;
+    --bg2: #0d0d0d;
+    --bg3: #141414;
+    --bg4: #1a1a1a;
+    --border: #1e1e1e;
+    --border2: #2a2a2a;
+    --text: #f0f0f0;
+    --text2: #d0d0d0;
+    --text3: #aaa;
+    --text4: #666;
+    --text5: #444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #000; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; }
+
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* STATUS BAR SAFE AREA */
+  .safe-top { height: env(safe-area-inset-top, 20px); background: var(--bg); }
+
+  /* HEADER */
+  .hdr {
+    background: var(--bg);
+    padding: 12px 20px 12px;
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+  .hdr-row { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 10px; letter-spacing: 3px; color: var(--text4); font-weight: 600; text-transform: uppercase; }
+  .hdr-right { display: flex; align-items: center; gap: 12px; }
+  .hdr-icon { font-size: 20px; color: var(--text4); cursor: pointer; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .greeting { font-size: 22px; font-weight: 500; color: var(--text); margin-top: 8px; line-height: 1.2; }
+  .greeting span { color: var(--purple); }
+  .sub { font-size: 12px; color: var(--text4); margin-top: 3px; }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .panel { display: none; padding: 16px 18px 32px; }
+  .panel.active { display: block; }
+
+  /* BOTTOM NAV */
+  .bnav {
+    background: var(--bg);
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    flex-shrink: 0;
+  }
+  .bnt {
+    flex: 1;
+    padding: 10px 0 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    color: var(--text4);
+    transition: color 0.2s;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    border: none;
+    background: none;
+    -webkit-appearance: none;
+  }
+  .bnt i { font-size: 22px; display: block; }
+  .bnt.active { color: var(--purple); }
+
+  /* SECTION LABELS */
+  .slbl { font-size: 10px; letter-spacing: 2px; color: var(--text5); text-transform: uppercase; font-weight: 600; margin-bottom: 8px; margin-top: 18px; }
+  .slbl:first-child { margin-top: 0; }
+
+  /* STAT GRID */
+  .sg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sc { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 10px; padding: 13px; }
+  .sl { font-size: 10px; color: var(--text4); font-weight: 500; letter-spacing: 0.4px; margin-bottom: 4px; }
+  .sv { font-size: 22px; font-weight: 500; color: var(--text); line-height: 1; }
+  .su { font-size: 11px; color: var(--text4); margin-left: 2px; }
+  .sd { font-size: 11px; margin-top: 4px; }
+  .up { color: var(--green); } .dn { color: var(--red); } .fl { color: var(--text4); }
+
+  /* CARDS */
+  .card { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 8px; }
+
+  /* MACRO BARS */
+  .mb-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .mb-row:last-child { margin-bottom: 0; }
+  .mn { font-size: 11px; color: var(--text4); width: 62px; flex-shrink: 0; }
+  .bb { flex: 1; height: 5px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
+  .bf { height: 100%; border-radius: 3px; }
+  .mn2 { font-size: 11px; color: var(--text4); width: 52px; text-align: right; flex-shrink: 0; }
+
+  /* WEEK PILLS */
+  .wk { display: flex; gap: 5px; }
+  .dp { flex: 1; padding: 9px 3px; text-align: center; border-radius: 8px; border: 0.5px solid var(--border); background: var(--bg3); }
+  .dp.done { background: var(--purple-dim); border-color: #a78bfa33; }
+  .dp.today { background: var(--purple); border-color: var(--purple); }
+  .dp.today .dl { color: #fff; } .dp.today .dd { background: rgba(255,255,255,.4); }
+  .dl { font-size: 10px; color: var(--text4); font-weight: 500; display: block; margin-bottom: 5px; }
+  .dp.done .dl { color: var(--purple); }
+  .dd { width: 4px; height: 4px; border-radius: 50%; background: var(--border); margin: 0 auto; }
+  .dp.done .dd { background: var(--purple); }
+
+  /* PILLS */
+  .pill { display: inline-block; font-size: 10px; padding: 3px 10px; border-radius: 20px; border: 0.5px solid; margin: 2px 2px 2px 0; font-weight: 500; }
+  .pill.pur { background: var(--purple-dim); border-color: #a78bfa33; color: var(--purple); }
+  .pill.grn { background: var(--green-dim); border-color: #22c55e33; color: var(--green); }
+  .pill.amb { background: var(--amber-dim); border-color: #f59e0b33; color: var(--amber); }
+  .pill.blu { background: var(--blue-dim); border-color: #38bdf833; color: var(--blue); }
+  .pill.red { background: var(--red-dim); border-color: #f8717133; color: var(--red); }
+
+  /* ENTRY ROWS */
+  .erow { display: flex; align-items: center; gap: 10px; }
+  .ico { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+  .ico.p { background: var(--purple-dim); color: var(--purple); }
+  .ico.g { background: var(--green-dim); color: var(--green); }
+  .ico.a { background: var(--amber-dim); color: var(--amber); }
+  .ico.r { background: var(--red-dim); color: var(--red); }
+  .ico.b { background: var(--blue-dim); color: var(--blue); }
+  .et { font-size: 13px; font-weight: 500; color: var(--text2); }
+  .em { font-size: 11px; color: var(--text4); margin-top: 2px; }
+  .eb { font-size: 11px; color: var(--text4); text-align: right; margin-left: auto; flex-shrink: 0; }
+  .divl { height: 0.5px; background: var(--border); margin: 10px 0; }
+
+  /* SUB TABS */
+  .stabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .stab { flex: 1; padding: 8px 6px; background: var(--bg3); border: 0.5px solid var(--border); border-radius: 8px; font-size: 11px; color: var(--text4); text-align: center; cursor: pointer; font-family: inherit; transition: all .2s; -webkit-appearance: none; }
+  .stab.active { background: var(--purple-dim); border-color: #a78bfa33; color: var(--purple); }
+
+  /* CONNECT CARDS */
+  .cc { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  .cc-logo { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .cc-strava { background: #fc4c021a; border: 0.5px solid #fc4c0233; color: #fc4c02; }
+  .cc-garmin { background: #1a6fa81a; border: 0.5px solid #1a6fa833; color: #1a6fa8; }
+  .cc-body { flex: 1; min-width: 0; }
+  .cc-name { font-size: 13px; font-weight: 500; color: var(--text2); }
+  .cc-sub { font-size: 11px; color: var(--text4); margin-top: 2px; }
+  .conn-btn { font-size: 11px; padding: 6px 13px; border-radius: 20px; border: 0.5px solid var(--border2); background: transparent; color: var(--text4); cursor: pointer; font-family: inherit; white-space: nowrap; transition: all .2s; -webkit-appearance: none; }
+  .conn-btn.on { background: var(--green-dim); border-color: #22c55e33; color: var(--green); }
+
+  /* ACTIVITY CARD */
+  .act-card { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 8px; }
+  .act-hdr { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .act-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+  .strava-b { background: #fc4c021a; color: #fc4c02; border: 0.5px solid #fc4c0233; }
+  .garmin-b { background: #1a6fa81a; color: #1a6fa8; border: 0.5px solid #1a6fa833; }
+  .act-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .as { background: var(--bg2); border-radius: 7px; padding: 8px 10px; }
+  .as-l { font-size: 10px; color: var(--text4); margin-bottom: 2px; }
+  .as-v { font-size: 14px; font-weight: 500; color: var(--text2); }
+
+  /* HIST BARS */
+  .hrow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .hrow:last-child { border-bottom: none; }
+  .hd { font-size: 11px; color: var(--text4); width: 50px; flex-shrink: 0; }
+  .hbb { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+  .hbf { height: 100%; border-radius: 2px; }
+  .hv { font-size: 12px; color: var(--text3); font-weight: 500; width: 46px; text-align: right; flex-shrink: 0; }
+  .hdel { font-size: 10px; width: 32px; text-align: right; flex-shrink: 0; }
+
+  /* CHECKLIST */
+  .chk-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .chk-row:last-child { border-bottom: none; }
+  .chk { width: 20px; height: 20px; border-radius: 6px; border: 0.5px solid var(--border2); background: var(--bg3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; color: transparent; transition: all .2s; }
+  .chk.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .cht { font-size: 13px; color: var(--text3); }
+
+  /* FORMS */
+  input[type=text], textarea, select {
+    width: 100%;
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13px;
+    color: var(--text2);
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 8px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type=text]::placeholder, textarea::placeholder { color: var(--text5); }
+  textarea { resize: none; line-height: 1.5; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+  .file-zone { border: 0.5px dashed var(--border2); border-radius: 10px; padding: 22px; text-align: center; margin-bottom: 8px; cursor: pointer; transition: all .2s; }
+  .file-zone:active { border-color: #a78bfa55; background: var(--purple-dim); }
+  .fz-i { font-size: 28px; color: var(--text5); display: block; margin-bottom: 8px; }
+  .fz-t { font-size: 13px; color: var(--text4); }
+  .fz-s { font-size: 11px; color: var(--text5); margin-top: 4px; }
+
+  /* BUTTONS */
+  .btn-primary { width: 100%; background: var(--purple); border: none; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 500; color: #fff; cursor: pointer; font-family: inherit; transition: opacity .2s; -webkit-appearance: none; }
+  .btn-primary:active { opacity: .85; }
+  .btn-sec { width: 100%; background: transparent; border: 0.5px solid var(--border2); border-radius: 10px; padding: 12px; font-size: 13px; color: var(--text4); cursor: pointer; font-family: inherit; margin-top: 8px; transition: all .2s; -webkit-appearance: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-sec:active { border-color: #a78bfa44; color: var(--purple); }
+  .btn-add { width: 100%; background: transparent; border: 0.5px dashed var(--border); border-radius: 10px; padding: 12px; font-size: 12px; color: var(--text4); cursor: pointer; font-family: inherit; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 7px; -webkit-appearance: none; }
+
+  /* CHAT */
+  .chat-area { display: flex; flex-direction: column; }
+  .qbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .qb { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 11px; color: var(--text4); cursor: pointer; font-family: inherit; transition: all .2s; -webkit-appearance: none; }
+  .qb:active { border-color: #a78bfa44; color: var(--purple); background: var(--purple-dim); }
+  .msgs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .msg { display: flex; gap: 8px; align-items: flex-start; }
+  .msg.u { flex-direction: row-reverse; }
+  .av { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .av.c { background: var(--purple-dim); border: 0.5px solid #a78bfa33; color: var(--purple); }
+  .av.u2 { background: var(--bg3); border: 0.5px solid var(--border2); color: var(--text4); }
+  .bbl { max-width: 82%; padding: 10px 13px; font-size: 13px; line-height: 1.55; }
+  .bbl.c { background: #14142a; border: 0.5px solid #a78bfa22; color: var(--text3); border-radius: 4px 14px 14px 14px; }
+  .bbl.u2 { background: var(--bg3); border: 0.5px solid var(--border2); color: var(--text3); border-radius: 14px 4px 14px 14px; }
+  .bbl strong { color: var(--purple); font-weight: 500; }
+  .chat-input { display: flex; gap: 8px; align-items: flex-end; }
+  .cta { flex: 1; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: 12px; padding: 10px 13px; font-size: 13px; color: var(--text2); font-family: inherit; resize: none; outline: none; line-height: 1.4; min-height: 42px; max-height: 100px; -webkit-appearance: none; }
+  .cta::placeholder { color: var(--text5); }
+  .sbtn { width: 40px; height: 40px; background: var(--purple); border: none; border-radius: 50%; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; -webkit-appearance: none; }
+  .typing { display: flex; gap: 4px; align-items: center; padding: 10px 13px; }
+  .da { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa55; animation: pulse 1.2s ease infinite; }
+  .da:nth-child(2){animation-delay:.2s}.da:nth-child(3){animation-delay:.4s}
+  @keyframes pulse{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+  /* SCORE */
+  .score-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .score-big { font-size: 26px; font-weight: 500; color: var(--purple); }
+
+  /* SETTINGS ROWS */
+  .srow { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
+  .srow:last-child { border-bottom: none; }
+  .srow-left { display: flex; align-items: center; gap: 10px; }
+  .srow-ico { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .stitle { font-size: 13px; color: var(--text2); font-weight: 500; }
+  .ssub { font-size: 11px; color: var(--text4); margin-top: 2px; }
+  .toggle { width: 44px; height: 26px; border-radius: 13px; background: var(--border2); border: none; cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; }
+  .toggle.on { background: var(--purple); }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .toggle.on::after { transform: translateX(18px); }
+
+  /* NOTIFICATION BANNER */
+  .banner { background: var(--purple-dim); border: 0.5px solid #a78bfa33; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .banner-txt { font-size: 12px; color: var(--text3); flex: 1; line-height: 1.4; }
+  .banner-close { font-size: 16px; color: var(--text4); cursor: pointer; flex-shrink: 0; }
+
+  /* MISC */
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .api-note { background: var(--bg3); border: 0.5px solid #f59e0b33; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .api-note p { font-size: 12px; color: var(--text3); line-height: 1.5; }
+  .api-note a { color: var(--amber); text-decoration: none; }
+  .empty { text-align: center; padding: 32px 20px; color: var(--text4); font-size: 13px; }
+  .empty i { font-size: 36px; display: block; margin-bottom: 10px; color: var(--text5); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="safe-top"></div>
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-row">
+      <span class="logo">Coach Pro</span>
+      <div class="hdr-right">
+        <i class="ti ti-bell hdr-icon" aria-hidden="true" onclick="showPanel('ajustes')"></i>
+        <div class="dot"></div>
+      </div>
+    </div>
+    <div class="greeting">Hola, <span id="nombre-hdr">Richard</span></div>
+    <div class="sub" id="sub-hdr">Semana 18 · Fase de carga · IA activa</div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="scroll-area">
+
+    <!-- INICIO -->
+    <div class="panel active" id="p-home">
+      <div id="banner-home" class="banner">
+        <i class="ti ti-robot" style="font-size:18px;color:var(--purple);flex-shrink:0" aria-hidden="true"></i>
+        <span class="banner-txt"><strong style="color:var(--purple)">Coach IA:</strong> Tu proteína está 48g por debajo. Añade 200g de pecho de pollo post-entreno.</span>
+        <i class="ti ti-x banner-close" aria-hidden="true" onclick="document.getElementById('banner-home').style.display='none'"></i>
+      </div>
+      <div class="slbl">Resumen de hoy</div>
+      <div class="sg">
+        <div class="sc"><div class="sl">Calorías</div><div class="sv">1.840<span class="su">kcal</span></div><div class="sd fl">obj. 2.400</div></div>
+        <div class="sc"><div class="sl">Proteína</div><div class="sv">142<span class="su">g</span></div><div class="sd up">+12g vs ayer</div></div>
+        <div class="sc"><div class="sl">Hidratación</div><div class="sv">1.8<span class="su">L</span></div><div class="sd dn">objetivo 3L</div></div>
+        <div class="sc"><div class="sl">FC reposo</div><div class="sv">54<span class="su">bpm</span></div><div class="sd up">Garmin sync</div></div>
+      </div>
+      <div class="slbl">Macros</div>
+      <div class="card">
+        <div class="mb-row"><span class="mn">Carbos</span><div class="bb"><div class="bf" style="width:58%;background:var(--purple)"></div></div><span class="mn2">198/340g</span></div>
+        <div class="mb-row"><span class="mn">Proteína</span><div class="bb"><div class="bf" style="width:75%;background:var(--green)"></div></div><span class="mn2">142/190g</span></div>
+        <div class="mb-row"><span class="mn">Grasa</span><div class="bb"><div class="bf" style="width:62%;background:var(--amber)"></div></div><span class="mn2">52/84g</span></div>
+        <div class="mb-row"><span class="mn">Fibra</span><div class="bb"><div class="bf" style="width:80%;background:var(--blue)"></div></div><span class="mn2">24/30g</span></div>
+      </div>
+      <div class="slbl">Semana activa</div>
+      <div class="wk">
+        <div class="dp done"><span class="dl">L</span><div class="dd"></div></div>
+        <div class="dp done"><span class="dl">M</span><div class="dd"></div></div>
+        <div class="dp done"><span class="dl">X</span><div class="dd"></div></div>
+        <div class="dp today"><span class="dl">J</span><div class="dd"></div></div>
+        <div class="dp"><span class="dl">V</span><div class="dd"></div></div>
+        <div class="dp"><span class="dl">S</span><div class="dd"></div></div>
+        <div class="dp"><span class="dl">D</span><div class="dd"></div></div>
+      </div>
+      <div class="slbl">Última actividad</div>
+      <div class="act-card">
+        <div class="act-hdr">
+          <div class="ico p"><i class="ti ti-swim" aria-hidden="true"></i></div>
+          <div style="flex:1"><div class="et">Kayak técnica — Alto Tajo</div><div class="em">Hoy 08:00 · <span class="act-badge strava-b">Strava</span></div></div>
+        </div>
+        <div class="act-stats">
+          <div class="as"><div class="as-l">Duración</div><div class="as-v">1h 15m</div></div>
+          <div class="as"><div class="as-l">Distancia</div><div class="as-v">8.4 km</div></div>
+          <div class="as"><div class="as-l">Calorías</div><div class="as-v">418 kcal</div></div>
+          <div class="as"><div class="as-l">FC media</div><div class="as-v">142 bpm</div></div>
+        </div>
+      </div>
+      <button class="btn-sec" onclick="qsend('Analiza mi actividad de hoy y dime exactamente qué comer para recuperar bien')">
+        <i class="ti ti-robot" aria-hidden="true"></i>Analizar con coach ↗
+      </button>
+    </div>
+
+    <!-- DIETA -->
+    <div class="panel" id="p-dieta">
+      <div class="stabs">
+        <button class="stab active" onclick="subTab('d',0,this)">Mi dieta</button>
+        <button class="stab" onclick="subTab('d',1,this)">Análisis IA</button>
+        <button class="stab" onclick="subTab('d',2,this)">Subir plan</button>
+      </div>
+      <div id="d-0">
+        <div class="slbl">Plan semanal activo</div>
+        <div class="card">
+          <div class="erow"><div class="ico g"><i class="ti ti-sun" aria-hidden="true"></i></div><div style="flex:1"><div class="et">Desayuno</div><div class="em">Avena 60g · 4 claras · plátano · aceite coco</div></div><div class="eb">620 kcal</div></div>
+          <div class="divl"></div>
+          <div class="erow"><div class="ico a"><i class="ti ti-clock" aria-hidden="true"></i></div><div style="flex:1"><div class="et">Media mañana</div><div class="em">Yogur griego · frutos secos 20g</div></div><div class="eb">280 kcal</div></div>
+          <div class="divl"></div>
+          <div class="erow"><div class="ico p"><i class="ti ti-meat" aria-hidden="true"></i></div><div style="flex:1"><div class="et">Comida</div><div class="em">Pollo 200g · arroz integral 80g · verduras</div></div><div class="eb">780 kcal</div></div>
+          <div class="divl"></div>
+          <div class="erow"><div class="ico b"><i class="ti ti-apple" aria-hidden="true"></i></div><div style="flex:1"><div class="et">Merienda pre-entreno</div><div class="em">Plátano · whey 30g · dátiles 3u</div></div><div class="eb">320 kcal</div></div>
+          <div class="divl"></div>
+          <div class="erow"><div class="ico r"><i class="ti ti-moon" aria-hidden="true"></i></div><div style="flex:1"><div class="et">Cena</div><div class="em">Salmón 180g · boniato 150g · ensalada</div></div><div class="eb">560 kcal</div></div>
+        </div>
+        <button class="btn-sec" onclick="qsend('Valora mi dieta actual y dime qué mejorarías para rendimiento en kayak y MTB')">
+          <i class="ti ti-robot" aria-hidden="true"></i>Valorar dieta con coach ↗
+        </button>
+      </div>
+      <div id="d-1" style="display:none">
+        <div class="slbl">Valoración IA</div>
+        <div class="card">
+          <div class="score-row">
+            <span class="et">Puntuación global</span>
+            <span class="score-big">7.4<span style="font-size:14px;color:var(--text4)">/10</span></span>
+          </div>
+          <div class="mb-row"><span class="mn">Calorías</span><div class="bb"><div class="bf" style="width:78%;background:var(--green)"></div></div><span class="mn2" style="color:var(--green)">Bueno</span></div>
+          <div class="mb-row"><span class="mn">Proteína</span><div class="bb"><div class="bf" style="width:65%;background:var(--amber)"></div></div><span class="mn2" style="color:var(--amber)">Mejorar</span></div>
+          <div class="mb-row"><span class="mn">Timing</span><div class="bb"><div class="bf" style="width:52%;background:var(--red)"></div></div><span class="mn2" style="color:var(--red)">Revisar</span></div>
+          <div class="mb-row"><span class="mn">Micros</span><div class="bb"><div class="bf" style="width:82%;background:var(--green)"></div></div><span class="mn2" style="color:var(--green)">Bueno</span></div>
+        </div>
+        <div class="card" style="font-size:12px;color:var(--text3);line-height:1.65">
+          <strong style="color:var(--red)">Proteína post-entreno:</strong> sin toma inmediata tras sesión. Añade 30-40g dentro de los 45 min post-actividad.<br><br>
+          <strong style="color:var(--amber)">Carbos días descanso:</strong> reduce arroz a 50g y elimina el plátano del desayuno los días sin entreno.<br><br>
+          <strong style="color:var(--green)">Omega-3:</strong> ratio omega-3/6 adecuado con el salmón 3x/semana. Mantener.
+        </div>
+        <button class="btn-primary" onclick="qsend('Dame un plan detallado de mejora para mi dieta considerando mis entrenos de kayak y MTB y mis alergias')">Plan de mejora personalizado ↗</button>
+      </div>
+      <div id="d-2" style="display:none">
+        <div class="slbl">Subir plan del nutricionista</div>
+        <div class="file-zone" onclick="fakeUpload(this)">
+          <i class="ti ti-file-text fz-i" aria-hidden="true"></i>
+          <div class="fz-t">Pulsa para subir tu plan</div>
+          <div class="fz-s">PDF · TXT · imagen del plan</div>
+        </div>
+        <div class="slbl">O pega el texto aquí</div>
+        <textarea id="diet-txt" rows="6" placeholder="Pega aquí tu plan de dieta completo...&#10;&#10;Ej:&#10;Desayuno: avena 60g, 4 claras...&#10;Comida: pollo 200g, arroz 80g..."></textarea>
+        <button class="btn-primary" onclick="saveDieta()">Guardar dieta</button>
+        <button class="btn-sec" style="margin-top:8px" onclick="analyzeDiet()">Guardar y analizar con IA ↗</button>
+      </div>
+    </div>
+
+    <!-- ENTRENOS -->
+    <div class="panel" id="p-entrenos">
+      <div class="stabs">
+        <button class="stab active" onclick="subTab('e',0,this)">Conectar</button>
+        <button class="stab" onclick="subTab('e',1,this)">Actividades</button>
+        <button class="stab" onclick="subTab('e',2,this)">Carga</button>
+      </div>
+      <div id="e-0">
+        <div class="api-note">
+          <p>Para conectar Strava y Garmin necesitas registrar la app gratuitamente en sus portales de desarrollador y pegar aquí tus claves API.<br><a href="https://www.strava.com/settings/api" target="_blank">strava.com/settings/api ↗</a> · <a href="https://developer.garmin.com" target="_blank">developer.garmin.com ↗</a></p>
+        </div>
+        <div class="slbl">Plataformas</div>
+        <div class="cc">
+          <div class="cc-logo cc-strava"><i class="ti ti-run" aria-hidden="true"></i></div>
+          <div class="cc-body"><div class="cc-name">Strava</div><div class="cc-sub" id="strava-sub">Última sync: hace 2h · 3 actividades</div></div>
+          <button class="conn-btn on" id="strava-btn" onclick="toggleConn('strava')">Conectado</button>
+        </div>
+        <div class="cc">
+          <div class="cc-logo cc-garmin"><i class="ti ti-heart-rate-monitor" aria-hidden="true"></i></div>
+          <div class="cc-body"><div class="cc-name">Garmin Connect</div><div class="cc-sub" id="garmin-sub">FC, HRV, sueño, VO2max</div></div>
+          <button class="conn-btn" id="garmin-btn" onclick="toggleConn('garmin')">Conectar</button>
+        </div>
+        <div class="slbl">Claves API</div>
+        <input type="text" id="strava-key" placeholder="Strava Client ID (de strava.com/settings/api)">
+        <input type="text" id="strava-secret" placeholder="Strava Client Secret">
+        <input type="text" id="garmin-key" placeholder="Garmin Consumer Key">
+        <button class="btn-primary" onclick="saveApiKeys()">Guardar y conectar ↗</button>
+        <div class="slbl">Registro manual</div>
+        <select id="act-tipo"><option value="">Tipo de actividad...</option><option>Kayak</option><option>MTB</option><option>Trail running</option><option>Snowboard</option><option>Padel</option><option>Ciclismo</option><option>Gimnasio / Fuerza</option></select>
+        <div class="two-col">
+          <input type="text" id="act-dur" placeholder="Duración (min)">
+          <input type="text" id="act-dist" placeholder="Distancia (km)">
+          <input type="text" id="act-fc" placeholder="FC media (bpm)">
+          <input type="text" id="act-cal" placeholder="Calorías quemadas">
+        </div>
+        <textarea id="act-notas" rows="2" placeholder="Notas del entreno, sensaciones..."></textarea>
+        <button class="btn-primary" onclick="saveActivity()">Guardar y analizar con coach ↗</button>
+      </div>
+      <div id="e-1" style="display:none">
+        <div class="slbl">Actividades recientes</div>
+        <div class="act-card">
+          <div class="act-hdr"><div class="ico p"><i class="ti ti-swim" aria-hidden="true"></i></div><div style="flex:1"><div class="et">Kayak técnica</div><div class="em">Hoy · Alto Tajo · <span class="act-badge strava-b">Strava</span></div></div></div>
+          <div class="act-stats">
+            <div class="as"><div class="as-l">Tiempo</div><div class="as-v">1h 15m</div></div>
+            <div class="as"><div class="as-l">Distancia</div><div class="as-v">8.4 km</div></div>
+            <div class="as"><div class="as-l">Calorías</div><div class="as-v">418 kcal</div></div>
+            <div class="as"><div class="as-l">FC media</div><div class="as-v">142 bpm</div></div>
+          </div>
+        </div>
+        <div class="act-card">
+          <div class="act-hdr"><div class="ico g"><i class="ti ti-bike" aria-hidden="true"></i></div><div style="flex:1"><div class="et">MTB resistencia</div><div class="em">Ayer · Alto Tajo · <span class="act-badge strava-b">Strava</span></div></div></div>
+          <div class="act-stats">
+            <div class="as"><div class="as-l">Tiempo</div><div class="as-v">1h 32m</div></div>
+            <div class="as"><div class="as-l">Distancia</div><div class="as-v">22.1 km</div></div>
+            <div class="as"><div class="as-l">Desnivel</div><div class="as-v">+640 m</div></div>
+            <div class="as"><div class="as-l">Calorías</div><div class="as-v">641 kcal</div></div>
+          </div>
+        </div>
+        <div class="act-card">
+          <div class="act-hdr"><div class="ico a"><i class="ti ti-barbell" aria-hidden="true"></i></div><div style="flex:1"><div class="et">Fuerza funcional</div><div class="em">Hace 2 días · manual</div></div></div>
+          <div class="act-stats">
+            <div class="as"><div class="as-l">Duración</div><div class="as-v">50 min</div></div>
+            <div class="as"><div class="as-l">Calorías</div><div class="as-v">280 kcal</div></div>
+            <div class="as"><div class="as-l">FC max</div><div class="as-v">168 bpm</div></div>
+            <div class="as"><div class="as-l">Tipo</div><div class="as-v">Fuerza</div></div>
+          </div>
+        </div>
+        <button class="btn-sec" onclick="qsend('Analiza mis últimas 3 actividades y ajusta mis macros para mañana según la carga acumulada')">
+          <i class="ti ti-robot" aria-hidden="true"></i>Ajustar macros según actividad ↗
+        </button>
+      </div>
+      <div id="e-2" style="display:none">
+        <div class="slbl">Carga semanal</div>
+        <div class="card">
+          <div class="hrow"><span class="hd">Lunes</span><div class="hbb"><div class="hbf" style="width:45%;background:var(--purple)"></div></div><span class="hv">Fuerza</span><span class="hdel up">ok</span></div>
+          <div class="hrow"><span class="hd">Martes</span><div class="hbb"><div class="hbf" style="width:85%;background:var(--green)"></div></div><span class="hv">MTB</span><span class="hdel up">alta</span></div>
+          <div class="hrow"><span class="hd">Miérc.</span><div class="hbb"><div class="hbf" style="width:50%;background:var(--purple)"></div></div><span class="hv">Fuerza</span><span class="hdel up">ok</span></div>
+          <div class="hrow"><span class="hd">Jueves</span><div class="hbb"><div class="hbf" style="width:70%;background:var(--blue)"></div></div><span class="hv">Kayak</span><span class="hdel up">ok</span></div>
+          <div class="hrow"><span class="hd">Viernes</span><div class="hbb"><div class="hbf" style="width:0%"></div></div><span class="hv" style="color:var(--text5)">—</span><span class="hdel fl">desc.</span></div>
+        </div>
+        <div class="slbl">Métricas Garmin</div>
+        <div class="sg">
+          <div class="sc"><div class="sl">HRV</div><div class="sv">58<span class="su">ms</span></div><div class="sd up">buena recup.</div></div>
+          <div class="sc"><div class="sl">VO2max est.</div><div class="sv">52<span class="su">ml</span></div><div class="sd up">+1 este mes</div></div>
+          <div class="sc"><div class="sl">Carga TSS</div><div class="sv">1.359</div><div class="sd fl">esta semana</div></div>
+          <div class="sc"><div class="sl">Fatiga ATL</div><div class="sv">68</div><div class="sd dn">revisar</div></div>
+        </div>
+        <button class="btn-sec" onclick="qsend('Según mi carga de entrenamiento, HRV de 58ms y fatiga ATL de 68 esta semana, ¿debería descansar mañana o puedo entrenar?')">
+          <i class="ti ti-robot" aria-hidden="true"></i>¿Descansar mañana? ↗
+        </button>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="panel" id="p-perfil">
+      <div class="stabs">
+        <button class="stab active" onclick="subTab('pr',0,this)">Datos</button>
+        <button class="stab" onclick="subTab('pr',1,this)">Médico</button>
+        <button class="stab" onclick="subTab('pr',2,this)">Historial</button>
+      </div>
+      <div id="pr-0">
+        <div class="slbl">Datos corporales</div>
+        <div class="card">
+          <div class="sg">
+            <div><div class="sl">Peso actual</div><div class="sv">72.4<span class="su">kg</span></div></div>
+            <div><div class="sl">Altura</div><div class="sv">178<span class="su">cm</span></div></div>
+            <div style="margin-top:10px"><div class="sl">% grasa est.</div><div class="sv">12.8<span class="su">%</span></div></div>
+            <div style="margin-top:10px"><div class="sl">Masa muscular</div><div class="sv">63.1<span class="su">kg</span></div></div>
+          </div>
+        </div>
+        <div class="slbl">Editar datos</div>
+        <div class="two-col">
+          <input type="text" id="p-peso" placeholder="Peso (kg)">
+          <input type="text" id="p-altura" placeholder="Altura (cm)">
+        </div>
+        <input type="text" id="p-nombre" placeholder="Nombre">
+        <input type="text" id="p-zona" placeholder="Zona / ciudad (ej: Molina de Aragón)">
+        <textarea id="p-objetivos" rows="2" placeholder="Objetivos: ej: kayak Pirineos julio, bajar grasa a 11%..."></textarea>
+        <button class="btn-primary" onclick="saveProfile()">Guardar perfil</button>
+        <div class="slbl">Deportes</div>
+        <div style="margin-bottom:12px">
+          <span class="pill pur">Kayak</span>
+          <span class="pill grn">MTB</span>
+          <span class="pill blu">Trail</span>
+          <span class="pill amb">Snowboard</span>
+          <span class="pill pur">Padel</span>
+        </div>
+        <div class="slbl">Objetivos activos</div>
+        <div class="card">
+          <div class="chk-row"><div class="chk on" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Travesía kayak Pirineos — julio</span></div>
+          <div class="chk-row"><div class="chk on" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Bajada MTB Alto Tajo — junio</span></div>
+          <div class="chk-row"><div class="chk" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Reducir grasa corporal a 11%</span></div>
+          <div class="chk-row"><div class="chk" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Mejorar VO2max a 55 ml/kg/min</span></div>
+        </div>
+      </div>
+      <div id="pr-1" style="display:none">
+        <div class="slbl">Alergias e intolerancias</div>
+        <div class="card">
+          <div class="chk-row"><div class="chk" id="ck-gluten" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Gluten</span></div>
+          <div class="chk-row"><div class="chk" id="ck-lactosa" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Lactosa</span></div>
+          <div class="chk-row"><div class="chk" id="ck-frutos" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Frutos secos</span></div>
+          <div class="chk-row"><div class="chk" id="ck-marisco" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Marisco / moluscos</span></div>
+          <div class="chk-row"><div class="chk" id="ck-huevo" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Huevo</span></div>
+          <div class="chk-row"><div class="chk" id="ck-soja" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Soja</span></div>
+        </div>
+        <input type="text" id="med-restricciones" placeholder="Otras restricciones (vegetariano, sin cerdo...)">
+        <div class="slbl">Condiciones médicas relevantes</div>
+        <textarea id="med-condiciones" rows="3" placeholder="Ej: lesión hombro izquierdo, tendinitis rodilla..."></textarea>
+        <div class="slbl">Suplementación actual</div>
+        <div class="card">
+          <div class="chk-row"><div class="chk on supl-chk" data-nombre="Creatina 5g/día" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Creatina monohidrato 5g/día</span></div>
+          <div class="chk-row"><div class="chk on supl-chk" data-nombre="Proteína whey post-entreno" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Proteína whey post-entreno</span></div>
+          <div class="chk-row"><div class="chk supl-chk" data-nombre="Omega-3" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Omega-3</span></div>
+          <div class="chk-row"><div class="chk supl-chk" data-nombre="Vitamina D3+K2" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Vitamina D3 + K2</span></div>
+          <div class="chk-row"><div class="chk supl-chk" data-nombre="Magnesio noche" onclick="this.classList.toggle('on')"><i class="ti ti-check" aria-hidden="true"></i></div><span class="cht">Magnesio (noche)</span></div>
+        </div>
+        <input type="text" id="supl-extra" placeholder="Añadir suplemento...">
+        <button class="btn-primary" onclick="saveMedico()">Guardar perfil médico</button>
+        <button class="btn-primary" onclick="qsend('Con mi perfil médico actualizado, revisa si mi dieta es compatible con mis alergias y si la suplementación es óptima para kayak y MTB')">Revisar con coach ↗</button>
+      </div>
+      <div id="pr-2" style="display:none">
+        <div class="slbl">Evolución peso — 8 semanas</div>
+        <div class="card" id="hist-pesos">
+          <div class="hrow"><span class="hd">Sem 10</span><div class="hbb"><div class="hbf" style="width:82%;background:var(--red)"></div></div><span class="hv">74.1 kg</span><span class="hdel fl">base</span></div>
+          <div class="hrow"><span class="hd">Sem 11</span><div class="hbb"><div class="hbf" style="width:80%;background:var(--amber)"></div></div><span class="hv">73.8 kg</span><span class="hdel up">-0.3</span></div>
+          <div class="hrow"><span class="hd">Sem 12</span><div class="hbb"><div class="hbf" style="width:79%;background:var(--amber)"></div></div><span class="hv">73.5 kg</span><span class="hdel up">-0.3</span></div>
+          <div class="hrow"><span class="hd">Sem 13</span><div class="hbb"><div class="hbf" style="width:78%;background:var(--purple)"></div></div><span class="hv">73.2 kg</span><span class="hdel up">-0.3</span></div>
+          <div class="hrow"><span class="hd">Sem 14</span><div class="hbb"><div class="hbf" style="width:77%;background:var(--purple)"></div></div><span class="hv">73.0 kg</span><span class="hdel up">-0.2</span></div>
+          <div class="hrow"><span class="hd">Sem 15</span><div class="hbb"><div class="hbf" style="width:76%;background:var(--purple)"></div></div><span class="hv">72.8 kg</span><span class="hdel up">-0.2</span></div>
+          <div class="hrow"><span class="hd">Sem 16</span><div class="hbb"><div class="hbf" style="width:75%;background:var(--green)"></div></div><span class="hv">72.6 kg</span><span class="hdel up">-0.2</span></div>
+          <div class="hrow"><span class="hd">Sem 17</span><div class="hbb"><div class="hbf" style="width:74%;background:var(--green)"></div></div><span class="hv">72.4 kg</span><span class="hdel up">-0.2</span></div>
+        </div>
+        <div class="slbl">Registrar medición de hoy</div>
+        <div class="two-col">
+          <input type="text" id="h-peso" placeholder="Peso (kg)">
+          <input type="text" id="h-grasa" placeholder="% grasa (opc.)">
+        </div>
+        <button class="btn-primary" onclick="saveWeight()">Guardar medición</button>
+        <button class="btn-sec" onclick="qsend('He perdido 1.7kg en 8 semanas manteniendo entrenos de alta intensidad. ¿Es un ritmo adecuado? ¿Ajusto algo?')">
+          <i class="ti ti-robot" aria-hidden="true"></i>Valorar progreso ↗
+        </button>
+      </div>
+    </div>
+
+    <!-- COACH -->
+    <div class="panel" id="p-coach">
+      <div class="chat-area">
+        <div class="qbtns">
+          <button class="qb" onclick="qsend('¿Qué debo comer antes del kayak de mañana para rendir al máximo?')">Pre-kayak</button>
+          <button class="qb" onclick="qsend('Ajusta mis macros de hoy según el entreno realizado')">Ajustar macros</button>
+          <button class="qb" onclick="qsend('Valora mi dieta completa y dame 3 mejoras concretas')">Valorar dieta</button>
+          <button class="qb" onclick="qsend('¿Debería descansar mañana según mi HRV y carga semanal?')">¿Descansar?</button>
+          <button class="qb" onclick="qsend('¿Qué suplementos me recomiendas para kayak y MTB de resistencia?')">Suplementos</button>
+          <button class="qb" onclick="qsend('Dame un plan de comidas para un día de MTB largo en el Alto Tajo')">Plan MTB</button>
+        </div>
+        <div class="msgs" id="chat-msgs">
+          <div class="msg">
+            <div class="av c"><i class="ti ti-robot" aria-hidden="true"></i></div>
+            <div class="bbl c">Hola Richard. Coach Pro activo con acceso a Strava, datos de hoy y tu perfil completo.<br><br>Llevas <strong>3 sesiones esta semana</strong> y hoy tu proteína está <strong>48g por debajo</strong> del objetivo. ¿Qué necesitas?</div>
+          </div>
+        </div>
+        <div class="chat-input">
+          <textarea class="cta" id="uinput" rows="1" placeholder="Pregunta a tu coach..." oninput="ar(this)" onkeydown="hk(event)"></textarea>
+          <button class="sbtn" onclick="sendMsg()" aria-label="Enviar"><i class="ti ti-send" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AJUSTES -->
+    <div class="panel" id="p-ajustes">
+      <div class="slbl">Cuenta</div>
+      <div class="card">
+        <div class="srow">
+          <div class="srow-left"><div class="srow-ico p"><i class="ti ti-user" aria-hidden="true"></i></div><div><div class="stitle">Nombre</div><div class="ssub" id="cfg-nombre">Richard</div></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);font-size:18px" aria-hidden="true"></i>
+        </div>
+        <div class="srow">
+          <div class="srow-left"><div class="srow-ico g"><i class="ti ti-target" aria-hidden="true"></i></div><div><div class="stitle">Objetivo calórico</div><div class="ssub">2.400 kcal / día activo</div></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);font-size:18px" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="slbl">API Key de Claude (Anthropic)</div>
+      <div class="api-note">
+        <p>Para que el coach IA funcione necesitas una API key de Anthropic. Regístrate gratis en <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> y pega tu clave aquí. Se guarda solo en tu dispositivo.</p>
+      </div>
+      <input type="text" id="api-key-input" placeholder="sk-ant-api03-..." value="">
+      <button class="btn-primary" onclick="saveApiKey()">Guardar API Key</button>
+      <div class="slbl">Notificaciones</div>
+      <div class="card">
+        <div class="srow">
+          <div class="srow-left"><div class="srow-ico p"><i class="ti ti-bell" aria-hidden="true"></i></div><div><div class="stitle">Recordatorio dieta</div><div class="ssub">08:00 cada día</div></div></div>
+          <button class="toggle on" onclick="this.classList.toggle('on')" aria-label="Toggle notificaciones dieta"></button>
+        </div>
+        <div class="srow">
+          <div class="srow-left"><div class="srow-ico a"><i class="ti ti-run" aria-hidden="true"></i></div><div><div class="stitle">Recordatorio entreno</div><div class="ssub">17:00 días planificados</div></div></div>
+          <button class="toggle on" onclick="this.classList.toggle('on')" aria-label="Toggle notificaciones entreno"></button>
+        </div>
+        <div class="srow">
+          <div class="srow-left"><div class="srow-ico g"><i class="ti ti-weight" aria-hidden="true"></i></div><div><div class="stitle">Registro de peso</div><div class="ssub">07:30 cada lunes</div></div></div>
+          <button class="toggle" onclick="this.classList.toggle('on')" aria-label="Toggle recordatorio peso"></button>
+        </div>
+      </div>
+      <div class="slbl">Datos</div>
+      <div class="card">
+        <div class="srow" onclick="exportData()" style="cursor:pointer">
+          <div class="srow-left"><div class="srow-ico b"><i class="ti ti-download" aria-hidden="true"></i></div><div><div class="stitle">Exportar mis datos</div><div class="ssub">JSON con todo el historial</div></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);font-size:18px" aria-hidden="true"></i>
+        </div>
+        <div class="srow" onclick="if(confirm('¿Borrar todos los datos?')) clearData()" style="cursor:pointer">
+          <div class="srow-left"><div class="srow-ico r"><i class="ti ti-trash" aria-hidden="true"></i></div><div><div class="stitle">Borrar datos</div><div class="ssub">Elimina todo el historial local</div></div></div>
+          <i class="ti ti-chevron-right" style="color:var(--text4);font-size:18px" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div style="text-align:center;padding:20px 0;color:var(--text5);font-size:11px">Coach Pro v2.0 · Datos guardados en tu dispositivo</div>
+    </div>
+
+  </div><!-- end scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav" aria-label="Navegación principal">
+    <button class="bnt active" onclick="showPanel('home')" aria-label="Inicio">
+      <i class="ti ti-home" aria-hidden="true"></i>Inicio
+    </button>
+    <button class="bnt" onclick="showPanel('dieta')" aria-label="Dieta">
+      <i class="ti ti-salad" aria-hidden="true"></i>Dieta
+    </button>
+    <button class="bnt" onclick="showPanel('entrenos')" aria-label="Entrenos">
+      <i class="ti ti-run" aria-hidden="true"></i>Entrenos
+    </button>
+    <button class="bnt" onclick="showPanel('perfil')" aria-label="Perfil">
+      <i class="ti ti-user-circle" aria-hidden="true"></i>Perfil
+    </button>
+    <button class="bnt" onclick="showPanel('coach')" aria-label="Coach IA">
+      <i class="ti ti-message-circle" aria-hidden="true"></i>Coach
+    </button>
+    <button class="bnt" onclick="showPanel('ajustes')" aria-label="Ajustes">
+      <i class="ti ti-settings" aria-hidden="true"></i>Ajustes
+    </button>
+  </nav>
+</div>
+
+<script>
+const PANELS=['home','dieta','entrenos','perfil','coach','ajustes'];
+
+function showPanel(name){
+  PANELS.forEach(p=>{
+    document.getElementById('p-'+p)?.classList.remove('active');
+  });
+  document.querySelectorAll('.bnt').forEach((b,i)=>{
+    b.classList.toggle('active',PANELS[i]===name);
+  });
+  document.getElementById('p-'+name)?.classList.add('active');
+  document.getElementById('scroll-area').scrollTop=0;
+}
+
+function subTab(prefix,idx,btn){
+  const parent=btn.closest('.panel')||btn.closest('.panel');
+  btn.parentElement.querySelectorAll('.stab').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  let i=0;
+  while(document.getElementById(prefix+'-'+i)){
+    document.getElementById(prefix+'-'+i).style.display=i===idx?'block':'none';
+    i++;
+  }
+}
+
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px'}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+
+function appendMsg(txt,type){
+  const w=document.getElementById('chat-msgs');
+  const d=document.createElement('div');
+  d.className='msg'+(type==='u'?' u':'');
+  const icon=type==='u'?'ti-user':'ti-robot';
+  const cls=type==='u'?'u2':'c';
+  d.innerHTML=`<div class="av ${cls}"><i class="ti ti-${icon}" aria-hidden="true"></i></div><div class="bbl ${cls}">${txt}</div>`;
+  w.appendChild(d);
+  setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+  return d;
+}
+function appendTyping(){
+  const w=document.getElementById('chat-msgs');
+  const d=document.createElement('div');
+  d.className='msg';d.id='typ';
+  d.innerHTML=`<div class="av c"><i class="ti ti-robot" aria-hidden="true"></i></div><div class="bbl c"><div class="typing"><div class="da"></div><div class="da"></div><div class="da"></div></div></div>`;
+  w.appendChild(d);
+  setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+
+// ── ALMACENAMIENTO ──────────────────────────────────────────────
+function save(key,val){try{localStorage.setItem('cp_'+key,JSON.stringify(val));}catch(e){}}
+function load(key,def){try{const v=localStorage.getItem('cp_'+key);return v!==null?JSON.parse(v):def;}catch(e){return def;}}
+
+function getStoredKey(){return localStorage.getItem('claude_api_key')||'';}
+
+function buildContext(){
+  const p=load('perfil',{});
+  const m=load('medico',{});
+  const d=load('dieta','');
+  const acts=load('actividades',[]);
+  const pesos=load('pesos',[]);
+  const macros=load('macros',{});
+  return {
+    atleta:`${p.nombre||'Atleta'}, ${p.peso||'?'}kg, ${p.altura||'?'}cm. Deportes: ${p.deportes||'kayak, MTB, trail'}. Zona: ${p.zona||'España'}.`,
+    macros_hoy: macros.texto||'Sin datos de macros hoy',
+    actividades_recientes: acts.slice(-5).map(a=>`${a.tipo} ${a.duracion}min${a.distancia?' '+a.distancia+'km':''}`).join(', ')||'Sin actividades registradas',
+    perfil_medico:{
+      alergias: m.alergias||'ninguna indicada',
+      condiciones: m.condiciones||'ninguna',
+      suplementos: m.suplementos||'ninguno indicado',
+      restricciones: m.restricciones||'ninguna'
+    },
+    dieta_nutricionista: d||'Sin dieta cargada aún',
+    historial_peso: pesos.slice(-8).map(p=>`${p.fecha}: ${p.peso}kg`).join(', ')||'Sin historial',
+    objetivos: p.objetivos||'Sin objetivos definidos'
+  };
+}
+
+async function sendMsg(){
+  const inp=document.getElementById('uinput');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  inp.value='';inp.style.height='auto';
+  appendMsg(txt,'u');appendTyping();
+  showPanel('coach');
+
+  const apiKey=getStoredKey();
+  const headers={"Content-Type":"application/json"};
+  if(apiKey) headers["x-api-key"]=apiKey;
+
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers,
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:`Eres un coach de alto rendimiento deportivo y nutricionista profesional especializado en deportes de resistencia outdoor (kayak, MTB, trail, montaña). Respondes de forma directa, concisa y con datos concretos — como un profesional real, no un chatbot. Máx 3-4 párrafos cortos. HTML mínimo: <strong> para énfasis, <br> para saltos. Español. DATOS DEL ATLETA: ${JSON.stringify(buildContext())}`,
+        messages:[{role:"user",content:txt}]
+      })
+    });
+    const data=await res.json();
+    document.getElementById('typ')?.remove();
+    const reply=data.content?.map(b=>b.text||'').join('')||'Error de conexión.';
+    appendMsg(reply,'c');
+  }catch(e){
+    document.getElementById('typ')?.remove();
+    appendMsg('Error de red. Comprueba tu conexión e inténtalo de nuevo.','c');
+  }
+}
+
+function qsend(txt){
+  showPanel('coach');
+  setTimeout(()=>{
+    document.getElementById('uinput').value=txt;
+    sendMsg();
+  },100);
+}
+
+function toggleConn(svc){
+  const btn=document.getElementById(svc+'-btn');
+  const sub=document.getElementById(svc+'-sub');
+  const on=btn.classList.contains('on');
+  if(on){
+    btn.classList.remove('on');btn.textContent='Conectar';
+    sub.textContent=svc==='garmin'?'FC, HRV, sueño, VO2max':'Sincronizar actividades';
+  }else{
+    btn.classList.add('on');btn.textContent='Conectado';
+    sub.textContent=svc==='garmin'?'Sync activo · HRV: 58ms':'Última sync: hace 2h · 3 actividades';
+  }
+}
+
+function fakeUpload(el){
+  el.innerHTML='<i class="ti ti-check fz-i" aria-hidden="true" style="color:var(--green)"></i><div class="fz-t" style="color:var(--green)">Plan subido correctamente</div><div class="fz-s">diet_plan.pdf · listo para análisis</div>';
+}
+
+function analyzeDiet(){
+  const txt=document.getElementById('diet-txt').value.trim();
+  const q=txt?'Valora esta dieta para un atleta outdoor (kayak, MTB, trail) en fase de carga y dame mejoras concretas: '+txt.substring(0,600):'Quiero que valores mi plan de dieta para rendimiento en kayak y MTB';
+  qsend(q);
+}
+
+function saveApiKey(){
+  const k=document.getElementById('api-key-input').value.trim();
+  if(k){localStorage.setItem('claude_api_key',k);showToast('API Key guardada. Coach IA activo.');}
+  else{showToast('Introduce una clave válida.');}
+}
+
+function saveProfile(){
+  const p=load('perfil',{});
+  const nombre=document.getElementById('p-nombre').value.trim();
+  const peso=document.getElementById('p-peso').value.trim();
+  const altura=document.getElementById('p-altura').value.trim();
+  const zona=document.getElementById('p-zona')?document.getElementById('p-zona').value.trim():'';
+  const objetivos=document.getElementById('p-objetivos')?document.getElementById('p-objetivos').value.trim():'';
+  if(nombre) p.nombre=nombre;
+  if(peso) p.peso=peso;
+  if(altura) p.altura=altura;
+  if(zona) p.zona=zona;
+  if(objetivos) p.objetivos=objetivos;
+  save('perfil',p);
+  if(p.nombre){
+    document.getElementById('nombre-hdr').textContent=p.nombre;
+    document.getElementById('cfg-nombre').textContent=p.nombre;
+  }
+  showToast('Perfil guardado correctamente.');
+}
+
+function saveMedico(){
+  const alergias=[];
+  ['gluten','lactosa','frutos','marisco','huevo','soja'].forEach(id=>{
+    if(document.getElementById('ck-'+id)?.classList.contains('on')) alergias.push(id);
+  });
+  const restricciones=document.getElementById('med-restricciones')?.value.trim()||'';
+  const condiciones=document.getElementById('med-condiciones')?.value.trim()||'';
+  const suplementosChecked=[];
+  document.querySelectorAll('.supl-chk.on').forEach(el=>suplementosChecked.push(el.dataset.nombre));
+  const suplementoExtra=document.getElementById('supl-extra')?.value.trim()||'';
+  const m={alergias:alergias.join(', ')||'ninguna',restricciones,condiciones,suplementos:[...suplementosChecked,suplementoExtra].filter(Boolean).join(', ')||'ninguno'};
+  save('medico',m);
+  showToast('Perfil médico guardado.');
+}
+
+function saveDieta(){
+  const txt=document.getElementById('diet-txt')?.value.trim();
+  if(txt){save('dieta',txt);showToast('Dieta guardada correctamente.');}
+  else{showToast('El campo está vacío.');}
+}
+
+function analyzeDiet(){
+  const txt=document.getElementById('diet-txt')?.value.trim();
+  if(txt){
+    save('dieta',txt);
+    qsend('Valora esta dieta para un atleta outdoor (kayak, MTB, trail) y dame mejoras concretas para rendimiento: '+txt.substring(0,800));
+  } else {
+    qsend('Quiero que valores mi plan de dieta para rendimiento en kayak y MTB');
+  }
+}
+
+function saveWeight(){
+  const p=document.getElementById('h-peso')?.value.trim();
+  const g=document.getElementById('h-grasa')?.value.trim();
+  if(!p){showToast('Introduce tu peso.');return;}
+  const pesos=load('pesos',[]);
+  const fecha=new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'});
+  pesos.push({fecha,peso:p,grasa:g||null});
+  save('pesos',pesos);
+  document.getElementById('h-peso').value='';
+  document.getElementById('h-grasa').value='';
+  showToast('Peso '+p+'kg guardado.');
+  renderPesos();
+}
+
+function renderPesos(){
+  const pesos=load('pesos',[]);
+  const cont=document.getElementById('hist-pesos');
+  if(!cont||pesos.length===0)return;
+  const ultimos=pesos.slice(-8);
+  const max=Math.max(...ultimos.map(p=>parseFloat(p.peso)||0);
+  cont.innerHTML=ultimos.map((p,i)=>{
+    const pct=Math.round((parseFloat(p.peso)/max)*100);
+    const delta=i>0?(parseFloat(p.peso)-parseFloat(ultimos[i-1].peso)).toFixed(1):null;
+    const col=delta===null?'var(--text4)':parseFloat(delta)<0?'var(--green)':'var(--red)';
+    const deltaStr=delta===null?'base':(parseFloat(delta)>0?'+':'')+delta;
+    return `<div class="hrow"><span class="hd">${p.fecha}</span><div class="hbb"><div class="hbf" style="width:${pct}%;background:var(--purple)"></div></div><span class="hv">${p.peso} kg</span><span class="hdel" style="color:${col}">${deltaStr}</span></div>`;
+  }).join('');
+}
+
+function saveActivity(){
+  const tipo=document.getElementById('act-tipo').value;
+  const dur=document.getElementById('act-dur').value;
+  const dist=document.getElementById('act-dist').value;
+  const fc=document.getElementById('act-fc').value;
+  const cal=document.getElementById('act-cal').value;
+  const notas=document.getElementById('act-notas').value;
+  if(!tipo||!dur){showToast('Selecciona tipo y duración.');return;}
+  const acts=load('actividades',[]);
+  const fecha=new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'});
+  acts.push({tipo,duracion:dur,distancia:dist,fc,calorias:cal,notas,fecha});
+  save('actividades',acts);
+  document.getElementById('act-dur').value='';
+  document.getElementById('act-dist').value='';
+  document.getElementById('act-fc').value='';
+  document.getElementById('act-cal').value='';
+  document.getElementById('act-notas').value='';
+  showToast('Actividad guardada.');
+  qsend(`He registrado un entreno de ${tipo} de ${dur} minutos${dist?' y '+dist+'km':''}${fc?', FC media '+fc+'bpm':''}. ¿Cómo ajusto mi nutrición de hoy para recuperar bien?`);
+}
+
+function saveApiKeys(){
+  const sid=document.getElementById('strava-key')?.value.trim();
+  const ss=document.getElementById('strava-secret')?.value.trim();
+  const gk=document.getElementById('garmin-key')?.value.trim();
+  if(sid) save('strava_id',sid);
+  if(ss) save('strava_secret',ss);
+  if(gk) save('garmin_key',gk);
+  showToast('Claves guardadas.');
+}
+
+function exportData(){
+  const data=JSON.stringify({
+    perfil:load('perfil',{}),
+    medico:load('medico',{}),
+    dieta:load('dieta',''),
+    actividades:load('actividades',[]),
+    pesos:load('pesos',[]),
+    fecha:new Date().toISOString()
+  },null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='coach-pro-datos.json';
+  a.click();
+}
+
+function clearData(){
+  localStorage.clear();
+  showToast('Datos borrados. Recarga la app.');
+}
+
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='toast';
+    t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#a78bfa;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:999;transition:opacity .3s;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',2500);
+}
+
+function loadSavedData(){
+  // Perfil
+  const p=load('perfil',{});
+  if(p.nombre){
+    document.getElementById('nombre-hdr').textContent=p.nombre;
+    document.getElementById('cfg-nombre').textContent=p.nombre;
+    const el=document.getElementById('p-nombre');if(el)el.value=p.nombre;
+  }
+  if(p.peso){const el=document.getElementById('p-peso');if(el)el.value=p.peso;}
+  if(p.altura){const el=document.getElementById('p-altura');if(el)el.value=p.altura;}
+
+  // Dieta
+  const dieta=load('dieta','');
+  if(dieta){const el=document.getElementById('diet-txt');if(el)el.value=dieta;}
+
+  // API key
+  const k=localStorage.getItem('claude_api_key');
+  if(k){const el=document.getElementById('api-key-input');if(el)el.value=k;}
+
+  // Pesos
+  renderPesos();
+}
+
+window.addEventListener('load', loadSavedData);
+</script>
+</body>
+</html>
